@@ -1,0 +1,40 @@
+model Categoria {
+  id           Int       @id @default(autoincrement())
+  codigo       Int       @unique
+  descricao    String
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+  //Campo virtual do Prisma: indica que UMA categoria pode ter VÁRIOS produtos
+  produtos     Produto[]
+
+  @@map("categorias")
+}
+
+model Produto {
+  id          Int     @id @default(autoincrement())
+  codigo      Int     @unique
+  nome        String
+  quantidade  Int
+  preco       Decimal @db.Decimal(10, 2)
+  total       Decimal @db.Decimal(10, 2)
+  // 1ª PARTE DO VÍNCULO: Coluna que guarda o número (id) da categoria deste produto
+  categoriaId Int
+
+  // 2ª PARTE DO VÍNCULO: Conecta o campo "categoriaId" desta tabela ao "id" da tabela Categoria  
+  categoria Categoria @relation(fields: [categoriaId], references: [id])
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@map("produtos")
+}
+
+generator client {
+  provider     = "prisma-client-js"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}

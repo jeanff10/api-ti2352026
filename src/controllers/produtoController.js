@@ -50,6 +50,54 @@ const produtoController = {
         }
 
     },
+
+    listarPorCodigo: async (req, res) => {
+        try {
+            const { codigo } = req.params;
+            const produto = await produtoModel.findUnique({
+                where: { codigo: Number(codigo) },
+                include: { categoria: true }
+            })
+            if (!produto){
+                return res.status(404).json({
+                    sucesso:false,
+                    mensagem:'Produto não encontrado!'
+                })
+            }
+        } catch (error) {
+        return res.status(500).json({ sucesso: false, erro:error.message })    
+        }
+    },
+
+    listarPorNome: async (req, res) => {
+         try {
+        const { nome } = req.query;
+        const produtos = await produtoModel.findMany({
+            where: {
+                nome: { contains: String(nome || '').toUpperCase() }
+            },
+            include: { categoria: true }
+        });
+        return res.json({ sucesso: true, total: produtos.length, produtos });
+    } catch (error) {
+        return res.status(500).json({ sucesso: false, erro: error.message });
+    }
+},
+    listarPorCategoria: async (req, res) => {
+        try {
+            const { categoriaId } = req.params;
+            const produtos = await produtoModel.findMany({
+                where: { categoriaId: Number(categoriaId)},
+                include: { categoria: true }
+            })
+           return res.json({ sucesso: true, produto });
+        } catch (error) {
+            return res.status(500).json({ sucesso: false, erro: error.message })
+        }
+        
+        
+    },
+
     atualizar: async (req, res) => {
         try {
             const { codigo } = req.params;
@@ -68,7 +116,7 @@ const produtoController = {
             const qtdeFinal = quantidade !== undefined ? Number(quantidade): produtoAtual.quantidade;
             const precoFinal = preco !== undefined ? Number(preco): produtoAtual.preco;
             const totalFinal = Number((qtdeFinal * precoFinal).toFixed(2));
-
+            
             const produtoAtualizado = await produtoModel.update({
                 where: {codigo:Number(codigo)},
                 data:{
